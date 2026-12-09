@@ -11,3 +11,6 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+binance:
+  base-url: ${BINANCE_BASE_URL:https://api.binance.com}

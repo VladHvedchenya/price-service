@@ -74,4 +74,19 @@ class PriceRepositoryTest {
 
         assertThat(repository.findFirstBySymbolOrderByFetchedAtDescIdDesc("BNBUSDT")).isEmpty();
     }
+
+    @Test
+    void averagesOnlyObservationsOfRequestedSymbolWithinInclusivePeriod() {
+        Instant from = Instant.parse("2026-09-01T12:00:00Z");
+        Instant to = Instant.parse("2026-09-01T12:01:00Z");
+        repository.save(new PriceObservation("BNBUSDT", new BigDecimal("10.000000000000000001"), from));
+        repository.save(new PriceObservation("BNBUSDT", new BigDecimal("10.000000000000000003"), to));
+        repository.save(new PriceObservation("BTCUSDT", new BigDecimal("200"), from));
+        repository.save(new PriceObservation("BNBUSDT", new BigDecimal("100"), from.minusSeconds(1)));
+        repository.save(new PriceObservation("BNBUSDT", new BigDecimal("300"), to.plusSeconds(1)));
+
+        assertThat(repository.findAveragePrice("BNBUSDT", from, to))
+                .hasValueSatisfying(average -> assertThat(average)
+                        .isEqualByComparingTo("10.000000000000000002"));
+    }
 }

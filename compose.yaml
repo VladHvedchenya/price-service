@@ -1,12 +1,33 @@
 services:
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-price_service}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-price_service}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
+      BINANCE_SYMBOL: ${BINANCE_SYMBOL:-BNBUSDT}
+      BINANCE_POLL_INTERVAL: ${BINANCE_POLL_INTERVAL:-PT30S}
+      BINANCE_BASE_URL: ${BINANCE_BASE_URL:-https://api.binance.com}
+      BINANCE_POLLING_ENABLED: ${BINANCE_POLLING_ENABLED:-true}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: price_service
-      POSTGRES_USER: price_service
-      POSTGRES_PASSWORD: local_dev_password
+      POSTGRES_DB: ${POSTGRES_DB:-price_service}
+      POSTGRES_USER: ${POSTGRES_USER:-price_service}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 3s
+      retries: 15
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

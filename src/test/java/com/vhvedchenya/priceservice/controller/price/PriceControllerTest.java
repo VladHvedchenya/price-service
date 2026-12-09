@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = "binance.symbol=BNBUSDT")
+@SpringBootTest(properties = {"binance.symbol=BNBUSDT", "binance.polling.enabled=false"})
 @AutoConfigureMockMvc
 @Testcontainers
 @Transactional

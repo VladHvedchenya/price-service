@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/price_service
+    username: price_service
+    password: local_dev_password
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate

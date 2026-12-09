@@ -1,4 +1,4 @@
-package com.vhvedchenya.priceservice.binance.client;
+package com.vhvedchenya.priceservice.client.binance;
 
 import java.math.BigDecimal;
 
